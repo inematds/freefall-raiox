@@ -253,6 +253,8 @@ def texto(r, limite=8):
     for p in r["pontos"]:
         v = p["valor"]
         linhas.append(f"  [{'+' + str(v) if v > 0 else (str(v) if v else ' 0')}] {p['texto']}")
+    if r["vitrine"]:
+        linhas.append("  Sem código, a nota é zero: os pontos acima não contam.")
     linhas.append("")
     linhas.append("Para onde o código manda dados:")
     linhas.append("  provedores de IA: " + (", ".join(r["provedores"]) or "nenhum encontrado"))

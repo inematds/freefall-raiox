@@ -41,7 +41,7 @@ def _preparo(a):
     if not a.respostas:
         for i, (item, porque) in enumerate(ITENS, 1):
             print(f"{i:2}. {item}\n    por quê: {porque}")
-        print("\nResponda com s/n na ordem: python3 -m kit preparo ssssssssss")
+        print("\nResponda com s/n na ordem: python3 -m kit preparo " + "s" * len(ITENS))
         return 0
     try:
         r = conferir(a.respostas)

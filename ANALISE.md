@@ -76,7 +76,7 @@ A chave da IA fica no **Chaveiro do Mac** (Keychain), nunca num arquivo de texto
   histórico mostra várias correções contra comandos disfarçados.
 - **As confirmações podem ser desligadas** nos Ajustes. Desligadas, só fechar app e fechar janela continuam perguntando.
 - **O log local guarda o texto que ele digitou** (`runs/*.jsonl`), com permissão só para você.
-- **O código é muito novo:** o histórico visível vai de 15 a 18/12/2026 e tem um dono só no `CODEOWNERS`.
+- **O código é muito novo:** o histórico visível vai de 15 a 18/12/2026 e um só mantenedor revisa tudo (`CODEOWNERS`), embora 13 pessoas tenham commits.
 
 ## Os pontos fortes
 
