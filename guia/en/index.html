@@ -424,7 +424,7 @@
 <header><span class="n">3</span><h3>Safety checks review the action</h3></header>
 <div class="quem"><span class="tag prog">The program</span><p>It blocks dangerous commands on a fixed list and always asks before closing, deleting, or sending anything.</p></div>
 <div class="quem"><span class="tag ia">The AI</span><p>A second AI from OpenAI gives the other actions a risk score. If the score is above 0.6, FreeFall asks for your approval.</p></div>
-<p class="porque"><span>Why</span> The code enforces the safety checks directly, even if the AI ignores its instructions.</p>
+<p class="porque"><span>Why</span> The safeguards are in the code itself, not just in instructions to the AI.</p>
 </article>
 <article class="passo">
 <header><span class="n">4</span><h3>You confirm or FreeFall stops</h3></header>
@@ -575,7 +575,7 @@
 
 <div class="questao">
 <h3 class="q-tit"><span>3</span>What safeguards does it have?</h3>
-<p class="sub">The safeguards are built into the code. They still apply if the AI makes a mistake.</p>
+<p class="sub">The safeguards are in the code, not just in instructions to the AI. They help a lot, but one of them is another AI, and the block list can be bypassed.</p>
 <figure class="largo"><img alt="Illuminated red stop key on a dark keyboard" height="619" loading="lazy" src="../assets/q-freios.jpg" width="1100"/></figure>
 <ul class="lista sim">
 <li><div><strong>Fixed list of blocked commands.</strong><span>This includes commands that delete everything, run with administrator privileges, or download and run software from the internet.</span></div></li>
