@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeFall X-Ray — a free version of Skydive. Does it really work? We read the code.</title>
+<meta name="description" content="FreeFall, a free, open-source version of OpenAI’s Skydive, took off on GitHub. Does it really work? Is it free to use? Who can see your screen? We read the code to find out. Free kit included.">
+<meta property="og:title" content="FreeFall: a free version of Skydive. Does it really work? We read the code.">
+<meta property="og:description" content="We went file by file to see what the AI costs, what data leaves your Mac, what safeguards are in place, and what risks remain. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/freefall-raiox/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/freefall-raiox/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/freefall-raiox/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/freefall-raiox/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.scan .exemplo{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.c-plano .ped,.c-guia .gu-ped{font:600 .95rem Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.c-plano .pl{margin:0 0 12px;padding-left:1.4em;display:grid;gap:8px}
+.c-plano .pl li{border-left:3px solid var(--amb);padding:4px 10px;background:var(--card);border-radius:0 8px 8px 0}
+.c-plano .pl li.cur{border-left-color:var(--sky)}
+.c-plano .carimbo{display:inline-block;font:800 .85rem Sora,sans-serif;text-transform:uppercase;letter-spacing:.06em;border:2px solid var(--amb);color:var(--amb-t,var(--amb));padding:6px 12px;border-radius:8px;transform:rotate(-3deg);margin:0}
+.c-bg .bg-duas{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.c-bg .bg-app,.c-bg .bg-voce{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.c-bg .bg-t{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.c-bg .bg-campo{margin:0 0 6px;padding:6px 8px;border-radius:6px;background:var(--bg2);font-size:.9rem}
+.c-bg .bg-campo.ok.on{outline:2px solid var(--amb)}
+.c-bg .bg-seta{font-size:2rem;margin:4px 0;transform:rotate(-120deg);display:inline-block;color:var(--txt)}
+.c-bg .bg-parado{font-size:.85rem;margin:0}
+.c-drive .dr-chave{display:flex;align-items:center;gap:8px;font-size:.9rem;margin:0 0 10px}
+.c-drive .dr-sw{width:30px;height:16px;border-radius:9px;background:var(--line);position:relative;flex:none}
+.c-drive .dr-chave.on .dr-sw{background:var(--amb)}
+.c-drive .dr-tela{position:relative;height:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.c-drive .dr-pos[data-at]{position:absolute;font-size:1.4rem;opacity:0;transform:rotate(-120deg)}
+.c-drive .dr-pos[data-at].cur,.c-drive .p3.on{opacity:1}
+.c-drive .p1{left:12%;top:14%}.c-drive .p2{left:42%;top:40%}.c-drive .p3{left:60%;top:30%}
+.c-drive .dr-bt{position:absolute;right:8%;bottom:10%;font:700 .85rem Sora,sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2)}
+.c-drive .dr-bt.on{background:var(--amb);color:#1a1206}
+.c-drive .dr-per{font-size:.9rem;margin:0;border-left:3px solid var(--amb);padding-left:10px}
+.c-guia .gu-tela{position:relative;height:110px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.c-guia .gu-alvo{position:absolute;left:14%;top:28%;width:46px;height:46px;border-radius:50%;border:3px solid var(--amb)}
+.c-guia .gu-bal{position:absolute;left:34%;top:30%;font-size:.88rem;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.c-guia .gu-nao{font:700 .9rem Sora,sans-serif;margin:0;color:var(--txt);border-left:3px solid #ef4444;padding-left:10px}
+.questao .largo{max-width:560px}
+#resumo .largo{max-width:640px}
+.preparo{columns:2;column-gap:32px;padding-left:1.4em;margin:12px 0 20px}
+.preparo li{margin:0 0 8px;break-inside:avoid}
+.caminho{padding-left:1.4em;display:grid;gap:8px;margin:12px 0 28px}
+.caminho li{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.caminho .tag{margin-left:6px}
+@media (max-width:700px){.preparo{columns:1}.c-bg .bg-duas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🪂 FreeFall X-Ray</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">4 modes</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">FreeFall X-Ray</span> <span class="esp">Inside the “free Skydive” that went viral on GitHub</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">The free Skydive blew up.</span> <span class="l">Is it real? Is it free?</span> <span class="l"><em>We read the code.</em></span></span>
+</h1>
+<p class="lead">FreeFall is a free, open-source copy of OpenAI’s Skydive. You tell it what to do, and it looks at your Mac screen, clicks, and types. Before you install it, you want to know if it’s real, what it costs, and who can see your screen. We read the code file by file to answer those questions.</p>
+</div>
+<figure class="f2"><img alt="FreeFall X-Ray: We read the code behind the free Skydive" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#importantes">Who can see my screen?</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It’s real. The code is open source and has about 3,000 tests and built-in safeguards.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>The app is free. For the AI, you pay a provider or run it on your Mac.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>We only read the code, on December 19, 2026. We didn’t install or run FreeFall.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="A white mouse pointer parachuting under a blue canopy over a sea of windows" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want an agent that can use your Mac for you without paying for Pro, but you want to know what you’re giving it access to.</strong> FreeFall promises that, and this free kit shows you how it works:</p>
+<ul class="tres-j">
+<li>a review of the FreeFall 0.3.0 code, with the source file behind each claim;</li>
+<li>the X-ray, a score from 0 to 10 that tells you how easy it is to review an agent’s repository before installing it;</li>
+<li>the chooser, which helps you find the right option, and the readiness checklist, with 12 things to check before you start.</li>
+</ul>
+<p class="mut">FreeFall comes from walidboulanouar/freefall. Version 0.3.0 was released on December 18, 2026. This kit is independent of FreeFall and OpenAI.</p>
+<h2 style="margin-top:44px">Skydive × FreeFall</h2>
+<p class="sub">Skydive is a mode in the ChatGPT app for Mac that can see your screen, click, and type. It launched on December 14, 2026. FreeFall does the same kind of work and is open source.</p>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Skydive (OpenAI)</th><th>FreeFall</th></tr></thead>
+<tbody>
+<tr><th>Price</th><td>ChatGPT Pro, starting at US$100 per month</td><td>free app + your choice of AI</td></tr>
+<tr><th>Usage time</th><td>about 5 hours per week on Pro 100, 10 hours on Pro 200, and 25 hours on Pro 500 (OpenAI estimate)</td><td>as much as you pay for, or US$0 if you run the AI on your Mac</td></tr>
+<tr><th>Mac</th><td>macOS 26</td><td>macOS 14 or later with an Apple Silicon chip (Intel Macs are unsupported)</td></tr>
+<tr><th>Code</th><td>closed source</td><td>open source, MIT license</td></tr>
+<tr><th>Availability</th><td>still unavailable to Pro users in Europe, the UK, and Switzerland; Windows “coming soon”</td><td>Windows and Linux are only available as a command-line preview</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="largo"><img alt="Official FreeFall chart comparing source code access, models, supported operating systems, and pricing with OpenAI’s Skydive" height="900" loading="lazy" src="../assets/oficial-feature-compare.jpg" width="1600"/></figure>
+<p class="mut" style="font-size:.9rem">Image from the FreeFall project, under the MIT license. We haven’t tested either tool.</p>
+<p class="analogia"><b>Like in everyday life:</b> it’s like paying monthly for a company car with a driver versus borrowing a car for free. The car is free to borrow, but you pay for gas, and it’s worth checking the brakes before you drive off.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>This is for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="A silver laptop on a desk with its screen on and a microphone beside it" class="quem-img" height="507" loading="lazy" src="../assets/quem-mac.jpg" width="760"/>
+<h3>You have a Mac with an M-series chip and keep hearing about FreeFall</h3>
+<p>You want an agent that can work on your screen without paying for Pro. First, you want to know if the project is legit and if you downloaded the right thing.</p>
+<p class="usa">Use the analysis and the X-ray</p></article>
+<article class="pub"><img alt="A small computer under a glass dome with rings of green light" class="quem-img" height="507" loading="lazy" src="../assets/quem-privado.jpg" width="760"/>
+<h3>You want to keep what’s on your screen on your Mac</h3>
+<p>By default, FreeFall sends images of your screen to two AI providers. You want to know how to keep everything on your Mac and what it costs.</p>
+<p class="usa">Use the chooser and select "IA no seu Mac"</p></article>
+<article class="pub"><img alt="An open laptop next to a closed laptop with a padlock" class="quem-img" height="507" loading="lazy" src="../assets/quem-cuidado.jpg" width="760"/>
+<h3>You’re ready to install it and want to start safely</h3>
+<p>You’ve decided to give it a try. Before your first prompt, you want a short checklist that covers using a test account, starting in dry-run, and finding the stop button.</p>
+<p class="usa">Use the readiness checklist and go through all 12 items</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="FreeFall X-Ray: Skydive × FreeFall, AI costs, what leaves your Mac, safety checks, risks, and the X-ray score from 0 to 10" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>What FreeFall does with each prompt in 5 steps</h2>
+<p class="sub">These steps come from the code. You can change the default AI models.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You say what you want</h3></header>
+<div class="quem"><span class="tag">You</span><p>Press to speak and ask FreeFall to do something, like organize a folder. FreeFall requires a Mac with Apple Silicon and macOS 14 or later.</p></div>
+<p class="porque"><span>Why</span> By default, FreeFall sends your voice to OpenAI to turn it into text. You can keep it on your Mac by using Apple’s speech recognition.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>FreeFall captures the screen and AI plans the next click</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>The app takes a screenshot at each step.</p></div>
+<div class="quem"><span class="tag ia">The AI</span><p>An AI looks at the screenshot and decides where to click next. The default is Claude Haiku 5.5, accessed through OpenRouter, a service that offers several AI models.</p></div>
+<p class="porque"><span>Why</span> If the AI runs in the cloud, this is when the screenshot leaves your Mac.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>Safety checks review the action</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It blocks dangerous commands on a fixed list and always asks before closing, deleting, or sending anything.</p></div>
+<div class="quem"><span class="tag ia">The AI</span><p>A second AI from OpenAI gives the other actions a risk score. If the score is above 0.6, FreeFall asks for your approval.</p></div>
+<p class="porque"><span>Why</span> The code enforces the safety checks directly, even if the AI ignores its instructions.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>You confirm or FreeFall stops</h3></header>
+<div class="quem"><span class="tag">You</span><p>The confirmation appears with a countdown. If time runs out, the answer is NO. You can also stop everything with a keyboard shortcut.</p></div>
+<p class="porque"><span>Why</span> FreeFall needs an explicit yes to continue.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>FreeFall clicks and types within limits</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It carries out the action in the mode you chose. Each prompt has a step limit and a time limit.</p></div>
+<p class="porque"><span>Why</span> Every prompt has a stopping point.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 4 modes</p>
+<h2>From showing you the plan to using your mouse</h2>
+<p class="sub">FreeFall has 4 modes with English names. The official image shows three. The fourth, guide, is in the code. Start with the first one.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan c-plano" data-cena="6"><div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button data-btn="" type="button">Pause</button></div>
+<p class="ped" data-at="1">"Archive yesterday’s emails"</p>
+<ol class="pl">
+<li data-at="2">Open the email app</li>
+<li data-at="3">Select yesterday’s emails</li>
+<li data-at="4">Click Archive</li>
+</ol>
+<p class="carimbo" data-at="5">Nothing was clicked</p>
+</div>
+<div class="jl-txt">
+<p class="num">Mode 1</p>
+<h3>dry-run: shows you the plan</h3>
+<p class="bom">It shows what it would do without clicking anything.</p>
+<p>This is the default when you use FreeFall from the command line, where you type commands on your Mac. You can read the whole plan before letting the agent act.</p>
+<p class="analogia"><b>Like in everyday life:</b> your GPS shows you the route before you start driving.</p>
+<ul class="chips"><li>command-line default</li><li>no clicks</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c-bg" data-cena="5"><div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button data-btn="" type="button">Pause</button></div>
+<div class="bg-duas">
+<div class="bg-app"><p class="bg-t">Selected app</p>
+<p class="bg-campo" data-at="1">Spreadsheet opened</p>
+<p class="bg-campo" data-at="2">Column filled in</p>
+<p class="bg-campo ok" data-at="3">File saved</p></div>
+<div class="bg-voce"><p class="bg-t">Your pointer</p><p class="bg-seta" aria-hidden="true">➤</p><p class="bg-parado" data-at="4">stayed still</p></div>
+</div>
+</div>
+<div class="jl-txt">
+<p class="num">Mode 2</p>
+<h3>background: works inside one app</h3>
+<p class="bom">It works inside the selected app without moving your pointer.</p>
+<p>This is the default in the menu bar app. FreeFall only works in the selected app, so your pointer stays put.</p>
+<p class="analogia"><b>Like in everyday life:</b> someone tidies up the kitchen while you stay in the living room.</p>
+<ul class="chips"><li>app default</li><li>your mouse stays free</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c-drive" data-cena="6"><div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button data-btn="" type="button">Pause</button></div>
+<p class="dr-chave" data-at="1"><span class="dr-sw" aria-hidden="true"></span> You turned on "Allow Drive mode"</p>
+<div class="dr-tela">
+<span class="dr-pos p1" data-at="2" aria-hidden="true">➤</span>
+<span class="dr-pos p2" data-at="3" aria-hidden="true">➤</span>
+<span class="dr-pos p3" data-at="4" aria-hidden="true">➤</span>
+<span class="dr-bt" data-at="4">Send</span>
+</div>
+<p class="dr-per" data-at="5">"Send" could have consequences, so FreeFall asks first</p>
+</div>
+<div class="jl-txt">
+<p class="num">Mode 3</p>
+<h3>drive: uses your mouse and keyboard</h3>
+<p class="bom">It moves your mouse pointer and types for you.</p>
+<p>It’s off by default. To use it, turn on "Allow Drive mode" in settings. That raises the limit to 10 steps per prompt.</p>
+<p class="analogia"><b>Like in everyday life:</b> you hand the wheel to someone else. Try this mode last, once you know how the driver handles it.</p>
+<ul class="chips"><li>off by default</li><li>up to 10 steps</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c-guia" data-cena="5"><div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button data-btn="" type="button">Pause</button></div>
+<div class="gu-tela"><span class="gu-alvo" data-at="1"></span><span class="gu-bal" data-at="2">Click Settings here</span></div>
+<p class="gu-ped" data-at="3">"Delete this folder"</p>
+<p class="gu-nao" data-at="4">Declined. In guide mode, FreeFall only points out what to do.</p>
+</div>
+<div class="jl-txt">
+<p class="num">Mode 4</p>
+<h3>guide: points and explains</h3>
+<p class="bom">It shows you where to click and explains what to do. It declines prompts that ask it to act for you.</p>
+<p>You do the clicking. This mode helps you learn a new program by pointing out what to do on your screen.</p>
+<p class="analogia"><b>Like in everyday life:</b> a driving instructor sits beside you and tells you what to do while you steer.</p>
+<ul class="chips"><li>only points things out</li><li>declines prompts to act</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>dry-run</th><th>background</th><th>drive</th><th>guide</th></tr></thead>
+<tbody>
+<tr><th>Does it click?</th><td>no</td><td>yes, inside the selected app</td><td>yes, with your mouse</td><td>no</td></tr>
+<tr><th>Does your pointer move?</th><td>no</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><th>On by default?</th><td>command-line default</td><td>app default</td><td>off until you turn it on</td><td>—</td></tr>
+<tr><th>When to try it</th><td>start here</td><td>after dry-run</td><td>try it last</td><td>when you want to learn</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Five questions before you trust the app</h2>
+
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Is it really free?</h3>
+<p class="sub">The app is free. Its “brain” costs extra. FreeFall needs an AI that can see your screen, and you get to choose which one.</p>
+<figure class="largo"><img alt="Blue box with a blank label next to a glowing brain on a stack of coins" height="619" loading="lazy" src="../assets/q-custo.jpg" width="1100"/></figure>
+<div class="duas">
+<div class="bloco">
+<h3>Cloud AI (the default)</h3>
+<p>With OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, or Vercel AI Gateway, you pay as you go. You can also use your ChatGPT plan through Codex. This option needs no API key, the password that connects an app to your paid AI account.</p>
+<p class="medido">The project team measured a cost of about US$0.0012 to US$0.0013 per task and an 87% success rate (December 15, 2026, 10 tasks × 3 rounds). The figures come from the project team.</p>
+</div>
+<div class="bloco">
+<h3>AI on your Mac</h3>
+<p>Ollama, LM Studio, and vLLM run AI on your own computer. You only pay for electricity. The app suggests a 3.3 GB model to download.</p>
+<p class="mut">The app automatically uses local AI only if you have no cloud AI keys and have already downloaded the model.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> You get a phone as a gift and still pay for the data plan. The project’s own testing also turned up a warning. With a different model, Gemini Flash Lite, the app deleted a file without asking when given an unclear prompt.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>2</span>Who sees my screen?</h3>
+<p class="sub">By default, the app sends your screen to two AI providers at each step. One plans what to do, and OpenAI checks the risk.</p>
+<figure class="largo"><img alt="Laptop screen dissolving into points of light that fly toward a cloud of servers" height="619" loading="lazy" src="../assets/q-tela.jpg" width="1100"/></figure>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th>What</th><th>Where it goes by default</th><th>Can it stay on your Mac?</th></tr></thead>
+<tbody>
+<tr><th>Your screen at each step</th><td>The AI provider that plans the steps and OpenAI</td><td>Yes, if you use only Ollama and have no cloud AI keys</td></tr>
+<tr><th>Your voice</th><td>OpenAI turns it into text</td><td>Yes, with Apple speech recognition or Whisper, which runs on your Mac</td></tr>
+<tr><th>The voice you hear back</th><td>Stays on your Mac</td><td>Already local</td></tr>
+<tr><th>Usage data</th><td>We found no analytics service in the code</td><td>—</td></tr>
+<tr><th>New versions</th><td>The app checks only when you ask. Daily checks are off by default.</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> It’s like asking someone for computer help over a video call. You close your banking tabs and chats first. The app stores your AI key in your Mac’s Keychain and keeps it out of text files.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>3</span>What safeguards does it have?</h3>
+<p class="sub">The safeguards are built into the code. They still apply if the AI makes a mistake.</p>
+<figure class="largo"><img alt="Illuminated red stop key on a dark keyboard" height="619" loading="lazy" src="../assets/q-freios.jpg" width="1100"/></figure>
+<ul class="lista sim">
+<li><div><strong>Fixed list of blocked commands.</strong><span>This includes commands that delete everything, run with administrator privileges, or download and run software from the internet.</span></div></li>
+<li><div><strong>Always asks before closing an app or window, deleting, or sending.</strong><span>It also asks before clicking buttons with labels like send, delete, pay, buy, password, sign in, or cancel subscription. This works in 11 languages, including Portuguese.</span></div></li>
+<li><div><strong>An AI assigns a risk score.</strong><span>If the score is above 0.6, the app asks you to confirm.</span></div></li>
+<li><div><strong>No answer within 3 seconds means NO.</strong><span>You can set the timer anywhere from 1 to 10 seconds.</span></div></li>
+<li><div><strong>Press Esc twice to stop everything. Move the mouse to pause.</strong><span>Press Esc twice in under 1 second. Each prompt has a limit of 6 steps (10 in drive) and 120 seconds.</span></div></li>
+<li><div><strong>The Mac app blacks out password fields in every frame.</strong><span>For Chrome, the project team calls this “best effort” and has yet to test it on a real Mac.</span></div></li>
+</ul>
+<p class="analogia"><b>Like in everyday life:</b> A driving school car has a brake pedal for the instructor. It helps, and you still need to pay attention.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>4</span>What risks did we find?</h3>
+<p class="sub">The project can still be worth using. These are things to consider before you decide.</p>
+<figure class="largo"><img alt="Glass shield with a padlock between an open box and a laptop" height="619" loading="lazy" src="../assets/q-riscos.jpg" width="1100"/></figure>
+<ul class="lista">
+<li><div><strong>It has no Apple code signature.</strong><span>Your Mac blocks it the first time, so you have to allow it manually. The one-line installer automatically removes the quarantine flag that makes your Mac warn you about apps downloaded from the internet. Use the DMG installer so you can drag the app into your Applications folder.</span></div></li>
+<li><div><strong>It runs without a sandbox.</strong><span>A sandbox isolates an app from the rest of your Mac. FreeFall runs outside one and uses Screen Recording, Accessibility, and Microphone permissions.</span></div></li>
+<li><div><strong>It uses a blocklist to stop commands.</strong><span>Blocklists can be bypassed. The project history shows several fixes for disguised commands.</span></div></li>
+<li><div><strong>You can turn off confirmations.</strong><span>If you do, the app still asks before closing apps and windows. Those are the only prompts that remain.</span></div></li>
+<li><div><strong>The local log saves the text the app typed.</strong><span>Only your user account has permission to access it.</span></div></li>
+<li><div><strong>The code is very new.</strong><span>The visible history runs from December 15 to 18, 2026, and the project has one owner.</span></div></li>
+</ul>
+<p class="analogia"><b>Like in everyday life:</b> A shop opened yesterday with no business license posted by the door. It might be great, but you keep your wallet in your pocket. On your Mac, that means using a test account.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>5</span>How do I know I downloaded the right one?</h3>
+<p class="sub">A GitHub search for “freefall” turns up other projects. We reviewed the one by walidboulanouar.</p>
+<figure class="largo"><img alt="Row of identical blue boxes, one with a red crack" height="619" loading="lazy" src="../assets/q-nome.jpg" width="1100"/></figure>
+<div class="duas">
+<div class="bloco">
+<h3>Same name, different product</h3>
+<p>There’s another open-source project called “freefall” that lets you use OpenAI’s Skydive on Linux, Windows, and Android. It requires a ChatGPT login, so it isn’t a free copy of Skydive.</p>
+</div>
+<div class="bloco">
+<h3>Just for show</h3>
+<p>Some repositories have polished pages, images, and speed claims, but no code. The kit’s X-ray gives those repositories a score of zero.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> A knockoff at a street market can come in the same packaging. Check the seller’s address at <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">github.com/walidboulanouar/freefall</a>.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you need and what the kit doesn’t promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>You’ll need</h3>
+<ul class="lista sim">
+<li><div><strong>For the kit: Python 3.</strong><span>The kit is written in Python. If you don’t have Python, your AI can install it with your permission. Tested on Linux with Python 3.12 on December 19, 2026.</span></div></li>
+<li><div><strong>For FreeFall: a Mac with Apple Silicon and macOS 14 or later.</strong><span>It doesn’t run on Intel Macs. On Windows and Linux, only a command-line test version is available.</span></div></li>
+<li><div><strong>Claude Code or Codex for the easiest setup.</strong><span>These AI tools ask your permission before reading files or running programs on your computer.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit doesn’t promise</h3>
+<ul class="lista">
+<li><div><strong>That FreeFall is safe.</strong><span>The X-ray score measures how easy it is to review the code. It doesn’t measure safety.</span></div></li>
+<li><div><strong>That we tested FreeFall.</strong><span>We only reviewed the code. Our computer runs Linux on ARM, and the app is for Mac.</span></div></li>
+<li><div><strong>That the installer has been checked.</strong><span>The X-ray reviews the code. The DMG you download may differ from that code.</span></div></li>
+</ul>
+</div>
+</div>
+<h3 style="margin-top:40px">Before you start: the 12 items on the readiness checklist</h3>
+<p class="sub">The kit asks about each item in turn and tells you what’s missing. It also explains why each item matters.</p>
+<ol class="preparo">
+<li>I ran the X-ray and got a score of 8 or higher.</li>
+<li>I downloaded it from the correct repository, not one with a similar name.</li>
+<li>I installed it using the DMG from the releases page, not the one-line command.</li>
+<li>I know the app isn’t signed by Apple, and I manually allowed it in System Settings.</li>
+<li>I’m using a test account on my Mac, not my main account.</li>
+<li>Before each use, I made sure my email, banking app, chats, and password manager were closed.</li>
+<li>I chose a provider and know where my screen data goes.</li>
+<li>I started in dry-run and read what FreeFall would do.</li>
+<li>I practiced pressing Esc twice, in less than 1 second.</li>
+<li>I kept confirmations on.</li>
+<li>I left drive off at first.</li>
+<li>I watched whenever the agent handled money, used a password, or sent anything.</li>
+</ol>
+<p class="analogia"><b>What about the chooser?</b> Based on your answers about your system, privacy, plan, and memory, it suggests one of five options: FreeFall with AI running on your Mac, FreeFall with AI in the cloud, FreeFall through your ChatGPT plan, Skydive (if you already have Pro), or waiting.</p>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Open Claude Code or Codex in a folder of your choice.</p></li>
+<li><p>Paste the prompt. The AI first asks what kind of computer you have, whether anything on your screen can leave it, which plan you have, and how much memory you have.</p></li>
+<li><p>Read the X-ray score and see what the chooser recommends. Once you give the go-ahead, the AI walks you through installation in a test account, starting in dry-run.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. Just copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the https://github.com/inematds/freefall-raiox repository (the README, ANALISE.md, and the kit folder). Explain in plain English what FreeFall does, what it actually costs, what leaves my computer, and what the risks are. Wait for my approval before installing anything. First, ask what kind of computer I have (a Mac with an M-series chip, an Intel Mac, Windows, or Linux), whether I want everything on my screen to stay on my computer, whether I have ChatGPT Pro or Plus, and how much memory I have. Download the kit to a folder of my choice, run the tests, and show me that they passed. Download the FreeFall source code to a separate folder and run "python3 -m kit raiox &lt;pasta&gt;". Explain the score. Run "python3 -m kit escolher" with my answers, then run "python3 -m kit preparo". Once I give the go-ahead, walk me through installing FreeFall from the official DMG, one step at a time, in a test account on my Mac. Start in dry-run mode.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<h3 style="margin-top:36px">The whole process in 8 steps</h3>
+<ol class="caminho">
+<li><b>Download the kit</b> <span class="tag ia">The AI</span></li>
+<li><b>Test the kit and verify that all 38 tests pass</b> <span class="tag prog">The program</span></li>
+<li><b>Read the analysis</b> <span class="tag">You</span></li>
+<li><b>Download the FreeFall source code without installing it</b> <span class="tag ia">The AI</span></li>
+<li><b>Run the X-ray to get a score from 0 to 10</b> <span class="tag prog">The program</span></li>
+<li><b>Choose how to proceed</b> <span class="tag prog">The program</span></li>
+<li><b>Get your Mac ready with the 12-item readiness checklist</b> <span class="tag">You</span> <span class="tag prog">The program</span></li>
+<li><b>Install from the DMG in a test account and start in dry-run</b> <span class="tag">You</span></li>
+</ol>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works?</h3><p class="mut">This page and the <a href="https://github.com/inematds/freefall-raiox/blob/main/ANALISE.md" target="_blank" rel="noopener">full analysis</a>  (in Portuguese) explain it all without any installation.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">The kit comes as a folder of files at <a href="https://github.com/inematds/freefall-raiox" target="_blank" rel="noopener">github.com/inematds/freefall-raiox</a>. You can find FreeFall at <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">github.com/walidboulanouar/freefall</a> and download the DMG from the Releases page.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">The <a href="https://github.com/inematds/freefall-raiox/blob/main/README.en.md" target="_blank" rel="noopener">README</a> lists the commands and files. To build it from scratch, see the <a href="https://github.com/inematds/freefall-raiox/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a> (in Portuguese).</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>See the project in action</h2>
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What the X-ray found and what the score leaves open</h2>
+<div class="numeros">
+<div class="numero"><b>8 out of 10</b><span>FreeFall (walidboulanouar) has code, a license, tests, CI (automatic tests for every change), a security policy, and safeguards. It has no telemetry (it sends no usage data). It loses points because its installer removes the Mac’s quarantine flag and because 4 addresses go unexplained.</span></div>
+<div class="numero"><b>8 out of 10</b><span>The other project named "freefall" has code, tests, CI, and safeguards. It has no security policy.</span></div>
+<div class="numero"><b>0 out of 10</b><span>The kit’s showcase-only example has no code.</span></div>
+<div class="numero"><b>~3,000</b><span>FreeFall tests that run offline, including about 2,000 in Python, 700 in Swift, and 350 in Rust.</span></div>
+</div>
+<figure class="largo"><img alt="The kit’s X-ray results for FreeFall show a score of 8 out of 10 and explain where it gained and lost points" height="1080" loading="lazy" src="../assets/tela-01-raiox-freefall.jpg" width="1920"/></figure>
+<p class="sub" style="font-size:.93rem">The score measures how easy it is to verify the project. Safety is a separate question. The X-ray ran on December 19, 2026, offline and without running anything from the repository. The screenshot above shows the kit’s actual X-ray results (in Portuguese). Sources include <a href="https://github.com/inematds/freefall-raiox/blob/main/ANALISE.md" target="_blank" rel="noopener">ANALISE.md</a> (in Portuguese) and the kit’s 38 tests.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Is FreeFall made by OpenAI?</summary><p>No. It's an open-source project by walidboulanouar under the MIT license. It does the same kind of work as OpenAI's Skydive.</p></details>
+<details><summary>Did you test FreeFall?</summary><p>No. We read the code for version 0.3.0 and ran the X-ray. Our machine runs Linux on ARM, and the app is built for Mac.</p></details>
+<details><summary>So is it safe?</summary><p>No one can promise that. The code includes safeguards and plenty of tests, and we found no telemetry. The risks in question 4 still apply. Start with a test account in dry-run.</p></details>
+<details><summary>Will it run on my Intel Mac or on Windows?</summary><p>It won't run on an Intel Mac. On Windows and Linux, there's only a test version you run from the command line. It doesn't have the mode that uses your mouse.</p></details>
+<details><summary>Can I use it for free?</summary><p>Yes. You can run the AI on your Mac with Ollama, without a cloud API key. The app suggests a 3.3 GB model. It may be less capable than a cloud model, so start in dry-run.</p></details>
+<details><summary>Do I need to know how to code to use the kit?</summary><p>No. Paste the prompt into your AI. It will run the X-ray, the chooser, and the readiness checklist, and explain each result.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>Would you let AI click on your Mac without knowing where your screen is shared?</h2>
+<p>The FreeFall X-Ray kit is free to use online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/freefall-raiox/blob/main/ANALISE.md" target="_blank" rel="noopener">The analysis (in Portuguese)</a><a href="https://github.com/inematds/freefall-raiox/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Build from scratch (playbook) (in Portuguese)</a><a href="https://github.com/inematds/freefall-raiox" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>FreeFall X-Ray · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/freefall-raiox" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='freefall-raiox-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

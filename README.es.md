@@ -1,5 +1,7 @@
 # FreeFall Rayos X: kit gratuito de INEMA
 
+[![FreeFall Rayos X: kit gratuito de INEMA](guia/assets/banner-es.jpg)](https://inematds.github.io/freefall-raiox/guia/es/)
+
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🌎 [Español](README.es.md)**
 
 ## Qué es
@@ -8,7 +10,7 @@ FreeFall apareció en GitHub. Es un agente gratuito y de código abierto que hac
 
 ## 📖 Guía de uso
 
-Guía completa: **https://inematds.github.io/freefall-raiox/guia/**
+Guía completa: **https://inematds.github.io/freefall-raiox/guia/es/**
 
 Construir desde cero: [PLAYBOOK.md](PLAYBOOK.md) (en portugués)
 
@@ -27,7 +29,7 @@ un paso a la vez, en una cuenta de prueba de la Mac y empezando en modo dry-run.
 
 ## Cómo usarlo sin instalar y dónde descargarlo
 
-- **¿Solo quieres entender cómo funciona?** La [guía](https://inematds.github.io/freefall-raiox/guia/) y el [análisis](ANALISE.md) (en portugués) lo explican todo sin que instales nada.
+- **¿Solo quieres entender cómo funciona?** La [guía](https://inematds.github.io/freefall-raiox/guia/es/) y el [análisis](ANALISE.md) (en portugués) lo explican todo sin que instales nada.
 - **¿Dónde está FreeFall?** El código está en https://github.com/walidboulanouar/freefall y el instalador está en su página de versiones (Releases). El DMG es para Mac con chip Apple Silicon.
 - **¿Dónde se descarga el kit?** No tiene instalador. Es una carpeta con archivos Python en https://github.com/inematds/freefall-raiox
 

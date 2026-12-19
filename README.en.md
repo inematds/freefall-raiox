@@ -1,5 +1,7 @@
 # FreeFall Raio-X: INEMA’s free toolkit
 
+[![FreeFall Raio-X: INEMA’s free toolkit](guia/assets/banner-en.jpg)](https://inematds.github.io/freefall-raiox/guia/en/)
+
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## What it is
@@ -8,7 +10,7 @@ FreeFall is a free, open-source agent on GitHub that does on a Mac what OpenAI�
 
 ## 📖 User guide
 
-Full guide at **https://inematds.github.io/freefall-raiox/guia/**
+Full guide at **https://inematds.github.io/freefall-raiox/guia/en/**
 
 Build it from scratch with [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese).
 
@@ -28,7 +30,7 @@ in dry-run mode.
 
 ## How to use it without installing and where to download it
 
-- **Just want to understand how it works?** The [guide](https://inematds.github.io/freefall-raiox/guia/) and the [analysis](ANALISE.md) (in Portuguese) explain it all without requiring an installation.
+- **Just want to understand how it works?** The [guide](https://inematds.github.io/freefall-raiox/guia/en/) and the [analysis](ANALISE.md) (in Portuguese) explain it all without requiring an installation.
 - **Where can I find FreeFall?** The source code is at https://github.com/walidboulanouar/freefall, and the installer is on its Releases page. The DMG is for Macs with Apple silicon.
 - **Where can I download the kit?** The kit is a folder of Python files with no installer, available at https://github.com/inematds/freefall-raiox
 

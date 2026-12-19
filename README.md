@@ -1,5 +1,7 @@
 # FreeFall Raio-X: kit grátis do INEMA
 
+[![FreeFall Raio-X: kit grátis do INEMA](guia/assets/banner.jpg)](https://inematds.github.io/freefall-raiox/guia/)
+
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## O que é
