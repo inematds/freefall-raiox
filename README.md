@@ -16,6 +16,8 @@ onde vai a sua tela? quais freios ele tem? Para isso, traz a **análise do códi
 
 Guia completo: **https://inematds.github.io/freefall-raiox/guia/**
 
+🎬 Vídeo: https://www.youtube.com/watch?v=G-icBU1EDMs
+
 Construir do zero: [PLAYBOOK.md](PLAYBOOK.md)
 
 ## Pedido para colar na sua IA

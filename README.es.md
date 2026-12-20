@@ -12,6 +12,8 @@ FreeFall apareció en GitHub. Es un agente gratuito y de código abierto que hac
 
 Guía completa: **https://inematds.github.io/freefall-raiox/guia/es/**
 
+🎬 Video: https://www.youtube.com/watch?v=G-icBU1EDMs
+
 Construir desde cero: [PLAYBOOK.md](PLAYBOOK.md) (en portugués)
 
 ## Solicitud para pegar en tu IA

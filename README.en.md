@@ -12,6 +12,8 @@ FreeFall is a free, open-source agent on GitHub that does on a Mac what OpenAIâ€
 
 Full guide at **https://inematds.github.io/freefall-raiox/guia/en/**
 
+ðŸŽ¬ Video: https://www.youtube.com/watch?v=G-icBU1EDMs
+
 Build it from scratch with [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese).
 
 ## Prompt to paste into your AI assistant
