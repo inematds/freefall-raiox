@@ -41,6 +41,23 @@ de teste do Mac, começando no modo dry-run.
   dele (Releases). O DMG é para Mac com chip Apple Silicon.
 - **Onde baixar o kit?** Não tem instalador: é uma pasta de arquivos Python em https://github.com/inematds/freefall-raiox
 
+## O que vem no kit
+
+Este kit serve para você descobrir, antes de instalar o FreeFall, se dá para conferir o código, quanto custa a IA e quem vê a sua tela. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Análise do FreeFall](ANALISE.md)**: explica o que lemos no código da versão 0.3.0: modos, custo da IA, destino da tela, freios e riscos.
+- **[Raio-x do repositório](kit/raiox.py)**: lê a pasta de um projeto sem rodar nada dele e dá nota de 0 a 10: mede se dá para conferir, não se é seguro.
+- **[Escolher o caminho](kit/escolher.py)**: aponta um caminho pelo seu sistema, plano, memória e privacidade, com o custo e o que sai do computador.
+- **[Preparo antes do primeiro uso](kit/preparo.py)**: lista 12 cuidados, cada um com o porquê, e mostra o que falta pelas suas respostas de sim ou não.
+
+**O que vem junto**
+
+- **[Exemplo só de vitrine](exemplos/vitrine/)**: imita um projeto que só tem propaganda, sem código, para você ver o raio-x dar nota zero.
+- **[Playbook com prompt pronto](PLAYBOOK.md)**: ensina a construir um raio-x parecido do zero, com os passos e um pedido para o Claude Code ou o Codex.
+- **[Testes do kit](tests/)**: conferem as regras do raio-x, do escolher e do preparo com 38 checagens automáticas.
+
 ## O processo, do início ao fim (8 passos)
 
 🧠 = você · ⚙️ = script do kit (sem IA, sem internet) · 🤖 = a IA trabalhando por você

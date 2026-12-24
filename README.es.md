@@ -35,6 +35,23 @@ un paso a la vez, en una cuenta de prueba de la Mac y empezando en modo dry-run.
 - **¿Dónde está FreeFall?** El código está en https://github.com/walidboulanouar/freefall y el instalador está en su página de versiones (Releases). El DMG es para Mac con chip Apple Silicon.
 - **¿Dónde se descarga el kit?** No tiene instalador. Es una carpeta con archivos Python en https://github.com/inematds/freefall-raiox
 
+## Qué incluye el kit
+
+Este kit te ayuda a saber, antes de instalar FreeFall, si puedes revisar el código, cuánto cuesta la IA y quién ve tu pantalla. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Análisis del código de FreeFall (en portugués)](ANALISE.md)**: explica lo que encontramos en el código de la versión 0.3.0 sobre los modos, el costo de la IA, adónde se envían las capturas de pantalla, los frenos y los riesgos.
+- **[Rayos X del repositorio](kit/raiox.py)**: revisa la carpeta de un proyecto sin ejecutar nada y le da un puntaje de 0 a 10 según cuánto puedes revisar del repositorio. El puntaje no mide la seguridad.
+- **[Selector](kit/escolher.py)**: te ayuda a decidir por dónde empezar según tu sistema, tu plan, la memoria disponible y tus preferencias de privacidad, y te muestra cuánto cuesta y qué datos salen de tu computadora.
+- **[Lista de preparación](kit/preparo.py)**: te muestra 12 puntos que debes revisar antes del primer uso, te explica por qué importa cada uno y te indica qué te falta según tus respuestas de sí o no.
+
+**Qué más incluye**
+
+- **[Ejemplo de un proyecto sin código](exemplos/vitrine/)**: simula un proyecto que solo tiene publicidad y no incluye código, para que veas cómo los rayos X le dan un puntaje de 0.
+- **[Playbook con un prompt listo para usar (en portugués)](PLAYBOOK.md)**: te enseña a crear desde cero una herramienta de rayos X similar, con los pasos y una instrucción para Claude Code o Codex.
+- **[Pruebas del kit](tests/)**: comprueban las reglas de los rayos X, el selector y la lista de preparación con 38 verificaciones automáticas.
+
 ## El proceso, de principio a fin (8 pasos)
 
 🧠 = tú · ⚙️ = script del kit (sin IA, sin internet) · 🤖 = la IA trabajando por ti

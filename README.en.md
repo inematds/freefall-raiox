@@ -36,6 +36,23 @@ in dry-run mode.
 - **Where can I find FreeFall?** The source code is at https://github.com/walidboulanouar/freefall, and the installer is on its Releases page. The DMG is for Macs with Apple silicon.
 - **Where can I download the kit?** The kit is a folder of Python files with no installer, available at https://github.com/inematds/freefall-raiox
 
+## What’s in the kit
+
+This kit helps you find out how easy it is to review the code, what the AI costs, and who can see your screen before you install FreeFall. Here’s what you get:
+
+**The main pieces**
+
+- **[FreeFall code review (in Portuguese)](ANALISE.md)**: explains what we found in the version 0.3.0 code, including the modes, AI costs, where screenshots go, safeguards, and risks.
+- **[Repository X-ray](kit/raiox.py)**: reviews a project folder without running any of its code and gives it a score from 0 to 10 based on how easy the repository is to review. the score doesn’t measure safety.
+- **[Chooser](kit/escolher.py)**: helps you find the right option based on your system, plan, memory, and privacy preferences, and tells you what it costs and what data leaves your computer.
+- **[Readiness checklist](kit/preparo.py)**: lists 12 things to check before you start, explains why each one matters, and shows what’s left based on your yes or no answers.
+
+**What else is included**
+
+- **[Mock project](exemplos/vitrine/)**: simulates a project with a promotional page and no code so you can see the X-ray give it a zero.
+- **[Playbook with a ready-to-use prompt (in Portuguese)](PLAYBOOK.md)**: walks you through building a similar X-ray from scratch, with step-by-step instructions and a prompt for Claude Code or Codex.
+- **[Kit tests](tests/)**: verify how the X-ray, chooser, and readiness checklist work with 38 automated checks.
+
 ## The process from start to finish (8 steps)
 
 🧠 = you · ⚙️ = kit script (no AI or internet required) · 🤖 = your AI assistant
