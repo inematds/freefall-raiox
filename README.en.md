@@ -36,6 +36,14 @@ in dry-run mode.
 - **Where can I find FreeFall?** The source code is at https://github.com/walidboulanouar/freefall, and the installer is on its Releases page. The DMG is for Macs with Apple silicon.
 - **Where can I download the kit?** The kit is a folder of Python files with no installer, available at https://github.com/inematds/freefall-raiox
 
+## How much it costs
+
+The guide and the kit are free. For the AI to read and explain, you use the subscription you already have. FreeFall is also free, but its cloud AI charges per use: about US$0.0012 to US$0.0013 per task, as measured by the project itself (December 15, 2026). If you run the AI on your Mac, US$0.
+
+- **🧠 AI:** Claude Code or Codex reads the review, runs the kit, and explains the score. This uses up your plan's limit.
+- **⚙️ Software, no AI:** The X-ray, the chooser, the readiness checklist, and the tests run on your computer with Python 3, with no AI and no internet.
+- **🔌 External service:** Only in FreeFall: cloud AI with a key charges per use. Through a ChatGPT plan, it uses the plan's quota. The kit doesn't call any API.
+
 ## What’s in the kit
 
 This kit helps you find out how easy it is to review the code, what the AI costs, and who can see your screen before you install FreeFall. Here’s what you get:

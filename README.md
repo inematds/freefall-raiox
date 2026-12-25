@@ -41,6 +41,14 @@ de teste do Mac, começando no modo dry-run.
   dele (Releases). O DMG é para Mac com chip Apple Silicon.
 - **Onde baixar o kit?** Não tem instalador: é uma pasta de arquivos Python em https://github.com/inematds/freefall-raiox
 
+## Quanto custa
+
+O guia e o kit são grátis. Para a IA ler e explicar, você usa a assinatura que já tem. O FreeFall também é grátis, mas a IA dele na nuvem cobra por uso: ~US$ 0,0012 a 0,0013 por tarefa, medição do próprio projeto (15/12/2026). Com a IA no seu Mac, US$ 0.
+
+- **🧠 IA:** O Claude Code ou o Codex lê a análise, roda o kit e explica a nota. Isso gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** O raio-x, o escolher, o preparo e os testes rodam no seu computador com Python 3, sem IA e sem internet.
+- **🔌 Serviço externo:** Só no FreeFall: IA na nuvem com chave cobra por uso. Pelo plano ChatGPT, gasta a cota do plano. O kit não chama API.
+
 ## O que vem no kit
 
 Este kit serve para você descobrir, antes de instalar o FreeFall, se dá para conferir o código, quanto custa a IA e quem vê a sua tela. Para isso, você recebe:
